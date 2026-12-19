@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0c10">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data: blob:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file: 'unsafe-eval'; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="description" content="Recognize familiar faces on your own device. Scan a camera image or photo, save a profile and review likely matches in your browser.">
+<title>Faceprint · Face scanner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23865af9'/%3E%3Cpath d='M11 6H6v5m15-5h5v5m0 10v5h-5M6 21v5h5m0-13v2m10-2v2m-9 4q4 4 8 0' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M4 12h16"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.45"/><path d="M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1M16 4.9a3.3 3.3 0 0 1 0 6.25M18 14.6a5 5 0 0 1 3.5 4.8v.6"/></symbol>
+<symbol id="i-id" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8.3" cy="10" r="2.1"/><path d="M5.3 16q3-4.6 6 0M14.5 9.5h4M14.5 14h3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 3.2v6.2c0 4.7-3.8 8.6-8 10.6-4.2-2-8-5.9-8-10.6V5.2Z"/><path d="m8.8 11.6 2.3 2.3 4.6-4.8"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="m9.5 4 .6-2h3.8l.6 2 2.3 1.3 2.1-.45 2 3.45-1.5 1.6v4.2l1.5 1.6-2 3.45-2.1-.45-2.3 1.3-.6 2h-3.8l-.6-2-2.3-1.3-2.1.45-2-3.45 1.5-1.6V9.9L3.1 8.3l2-3.45 2.1.45Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.7 2.7 0 0 1 5.4 0c0 2.2-2.7 2.4-2.7 4.1M12 16.65v.05"/></symbol>
+<symbol id="i-results" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="9.5" r="2.4"/><path d="M7.9 17c.8-4.2 7.4-4.2 8.2 0"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5.5" width="13.5" height="13" rx="2.5"/><path d="m15.5 10 5.12-3.06c.7-.42 1.38-.12 1.38.71v8.7c0 .83-.68 1.13-1.38.71L15.5 14Z"/></symbol>
+<symbol id="i-picture" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.65"/><path d="m4 19 5.5-5.5 2.8 2.8m-1-1 5.2-5.2 4.5 4.5"/></symbol>
+<symbol id="i-max" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="i-min" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2.2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 15v1.8"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor" rx="2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-bin" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1.3 14a1.2 1.2 0 0 0 1.2 1.1h9a1.2 1.2 0 0 0 1.2-1.1L19 6M10 10v7m4-7v7"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16 12-12a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1ZM14 6l4 4"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 4v6h6M4.1 10a8 8 0 1 1 1.2 6"/></symbol>
+</defs></svg>
+<header><div class="wrap top">
+<div class="wordmark">
+<svg viewBox="0 0 36 36" width="35" height="35" fill="none" stroke-linecap="round" aria-hidden="true">
+<defs><linearGradient id="brand" x1=".04" y1="0" x2=".87" y2="1"><stop stop-color="#c3a6ff"/><stop offset="1" stop-color="#8654fe"/></linearGradient></defs>
+<g stroke="url(#brand)" stroke-width="3.1"><path d="M11 3.2H7a4 4 0 0 0-4 4V11m22-7.8h4a4 4 0 0 1 4 4V11M3 25v4a4 4 0 0 0 4 4h4m22-8v4a4 4 0 0 1-4 4h-4"/><path d="M11 13v3m14-3v3m-7-4v6.5q0 1.5-1.6 1.5M12 24q6 5 12 0" stroke-width="2.6"/></g>
+</svg>Faceprint</div>
+<nav aria-label="Workspace"><button id="scanTab" class="tab selected" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>Scanner</button><button id="profilesTab" class="tab"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Profiles<span id="profileCount" hidden></span></button></nav>
+<div class="top-actions"><button id="privacy" title="On-device processing and storage" aria-label="On-device processing and storage"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>On-device</span></button><i></i><button id="settings" class="square" aria-label="Settings" title="Settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button></div>
+</div></header>
+<main class="wrap">
+<div id="storageError" role="alert" class="banner" hidden></div>
+<section id="scanner" aria-labelledby="scanTitle">
+<div class="heading"><div><h1 id="scanTitle">Face scanner</h1><p>Recognize saved faces or add someone new.</p></div><button class="plain" id="help"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>How it works</button></div>
+<div class="studio">
+<section class="monitor panel" id="monitor" aria-label="Camera and photo preview">
+<div class="stage" id="stage">
+<div class="standby" id="standby" aria-hidden="true">
+<div class="grid"></div>
+<div class="ruler"></div><div class="ruler right"></div>
+<div class="target">
+<img src="scanner.png" alt="" draggable="false">
+<div class="corners"><b></b><b></b><b></b><b></b></div>
+<div class="beam"></div>
+</div>
+</div>
+<video id="video" playsinline autoplay muted hidden aria-label="Live camera image"></video>
+<canvas id="photo" hidden aria-label="Selected photo"></canvas>
+<div id="boxes"></div>
+<div class="viewTop"><span id="status" class="status" role="status">Camera off</span><div><button id="repeatSample" class="glass again" hidden title="Scan the sample photo again"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>Rescan</button><button id="reset" class="square glass" hidden title="Clear scan" aria-label="Clear scan"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><button id="expand" class="square glass" title="Expand preview" aria-label="Expand preview"><svg class="icon" aria-hidden="true"><use href="#i-max"/></svg></button></div></div>
+<div class="stageMessage" id="stageMessage" role="status" hidden></div>
+</div>
+<div class="controls"><button id="start" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-video"/></svg>Start camera</button><button id="upload" class="secondary"><svg class="icon" aria-hidden="true"><use href="#i-picture"/></svg>Upload photo</button><input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" hidden></div>
+</section>
+<aside class="panel output" id="output" aria-labelledby="resultTitle">
+<div class="outTitle"><h2 id="resultTitle"><svg class="icon" aria-hidden="true"><use href="#i-results"/></svg>Scan results</h2><span id="faceCount" aria-live="polite">0 faces</span></div>
+<div class="empty" id="waiting">
+<svg viewBox="0 0 180 140" class="idDrawing" aria-hidden="true">
+<defs>
+<linearGradient id="back" x2=".9" y2="1"><stop stop-color="#453267"/><stop offset="1" stop-color="#211934"/></linearGradient>
+<linearGradient id="idbg" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#443664"/><stop offset="1" stop-color="#231c38"/></linearGradient>
+<linearGradient id="idstroke" x2=".9" y2="1"><stop stop-color="#b299ed"/><stop offset="1" stop-color="#71569c"/></linearGradient>
+<linearGradient id="idface" x2=".3" y2="1"><stop stop-color="#c6adff"/><stop offset="1" stop-color="#966ff5"/></linearGradient>
+</defs>
+<g stroke="#967fd9" fill="none" stroke-linecap="round"><path d="M30 43h8m-4-4v8m110 46h10m-5-5v10M56 114h5m-2.5-2.5v5" stroke-width="1.4"/><circle cx="131" cy="25" r="1" fill="#a381ff"/><circle cx="22" cy="84" r="1"/><circle cx="122" cy="113" r=".85" fill="#a381ff"/></g>
+<rect x="45" y="35" width="86" height="62" rx="10" transform="rotate(-12 88 66)" fill="url(#back)" stroke="#6c519f" stroke-width="1.5"/>
+<g transform="rotate(7 94 71)"><rect x="49" y="43" width="90" height="62" rx="10" fill="url(#idbg)" stroke="url(#idstroke)" stroke-width="1.6"/>
+<circle cx="74" cy="67" r="8.3" fill="url(#idface)"/><path d="M60.7 87c1.8-13 24.8-13 26.6 0Q88 89 85 89H63q-2.9 0-2.3-2" fill="url(#idface)"/>
+<path d="M97 66h27m-27 9h21m-21 9h14" stroke="#a990df" stroke-width="3.3" stroke-linecap="round"/></g>
+<path d="M146 31c1.2 6.3 2.5 7.7 8.7 9-6.2 1.2-7.5 2.6-8.7 9-1.3-6.4-2.6-7.8-8.8-9 6.2-1.3 7.5-2.7 8.8-9" fill="#b899ff"/>
+</svg>
+<h3 id="waitTitle">Waiting for a face</h3>
+<p id="waitText">Start the camera or upload a photo to see face details here.</p>
+<button class="sample" id="sample"><svg class="icon" aria-hidden="true"><use href="#i-picture"/></svg>Try a sample photo</button>
+</div>
+<div class="results" id="results" hidden></div>
+<div id="resultFoot" class="resultFoot" hidden></div>
+</aside>
+</div>
+<p class="privacyLine"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Profiles stay in this browser. Only scan people with their permission.</span></p>
+</section>
+<section id="directory" hidden aria-labelledby="directoryTitle">
+<div class="heading"><div><h1 id="directoryTitle">Profiles</h1><p id="byline">Manage the people saved in this browser.</p></div><button class="primary" id="goScan"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add profile</button></div>
+<div class="search" hidden id="searchBox"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="search" placeholder="Search names and notes" aria-label="Search names and notes" maxlength="100"></div>
+<div id="people"></div>
+<div id="noPeople" class="empty panel"><div class="avatarIcon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></div><h3>No saved profiles</h3><p>Scan a face and save it here for the next time you meet.</p><button id="newScan" class="secondary"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>Go to scanner</button></div>
+<p id="noMatch" hidden>No profiles match your search.</p>
+</section>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialogTop"><h2 id="dialogTitle"></h2><button class="square" id="closeDialog" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div id="dialogBody"></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<img id="demoPhoto" hidden alt="Two fictional adults in the sample photo">
+<script defer src="sample.js"></script>
+<script defer src="models.js"></script>
+<script defer src="face-api.js"></script>
+<script defer src="appearance.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="app.js"></script>
+</body>
+</html>
