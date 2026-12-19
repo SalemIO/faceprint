@@ -25,6 +25,9 @@
     rear: false,
     mirror: true
   };
+  const storageNotice = location.hostname === 'salemio.github.io'
+    ? ' Other pages on salemio.github.io can access saved profiles. Use the fictional sample for this demo.'
+    : '';
   const byId = id => state.profiles.find(p => p.id === id);
   const profileFor = item => item.profileId && byId(item.profileId);
   const titleFor = item => profileFor(item)?.name || 'Face ' + item.n;
@@ -546,7 +549,7 @@
     const sample = !!(item && state.mode === 'sample');
     const subtitle = current ? 'Saved in this browser' : sample ? 'Fictional sample face' : 'New face';
     const currentName = current ? p.name : 'Face ' + item.n;
-    modal(current ? 'Profile details' : 'Save profile', row(p.thumb, currentName, subtitle) + props(p.appearance) + '<form id="editForm" autocomplete="off"><label for="nameInput">Name <span>· Optional</span></label><input id="nameInput" dir="auto" autocomplete="off" maxlength="70" placeholder="Enter a name or add it later" value="' + esc(current ? p.name : '') + '" ' + (current ? '' : 'data-focus') + '>' + '<label for="notesInput">Notes <span>· Optional</span></label><textarea id="notesInput" dir="auto" rows="2" maxlength="500" placeholder="Add details to remember">' + esc(current ? p.notes : '') + '</textarea>' + (!current && !sample ? '<label class="check"><input type="checkbox" required id="consent">I have permission to save this person’s face and details.</label>' : '') + '<p class="hint">The face sample, matching data and details are stored in this browser. Measurements are approximate.</p>' + '<p role="alert" class="warn" id="saveError"></p><div class="actions">' + (current ? '<button class="square" type="button" id="remove" aria-label="Delete profile" title="Delete profile">' + svg('bin') + '</button>' : '') + '<button type="button" class="secondary" id="cancel">Cancel</button><button type="submit" id="save" class="primary">' + (current ? 'Save changes' : 'Save profile') + '</button></div></form>');
+    modal(current ? 'Profile details' : 'Save profile', row(p.thumb, currentName, subtitle) + props(p.appearance) + '<form id="editForm" autocomplete="off"><label for="nameInput">Name <span>· Optional</span></label><input id="nameInput" dir="auto" autocomplete="off" maxlength="70" placeholder="Enter a name or add it later" value="' + esc(current ? p.name : '') + '" ' + (current ? '' : 'data-focus') + '>' + '<label for="notesInput">Notes <span>· Optional</span></label><textarea id="notesInput" dir="auto" rows="2" maxlength="500" placeholder="Add details to remember">' + esc(current ? p.notes : '') + '</textarea>' + (!current && !sample ? '<label class="check"><input type="checkbox" required id="consent">I have permission to save this person’s face and details.</label>' : '') + '<p class="hint">The face sample, matching data and details are stored in this browser.' + storageNotice + ' Measurements are approximate.</p>' + '<p role="alert" class="warn" id="saveError"></p><div class="actions">' + (current ? '<button class="square" type="button" id="remove" aria-label="Delete profile" title="Delete profile">' + svg('bin') + '</button>' : '') + '<button type="button" class="secondary" id="cancel">Cancel</button><button type="submit" id="save" class="primary">' + (current ? 'Save changes' : 'Save profile') + '</button></div></form>');
     if (current) on('remove', () => deletion(p));
     on('cancel', close);
     if (!state.storage) {
@@ -626,7 +629,7 @@
     });else on('done', close);
   }
   function privacy() {
-    modal('On-device privacy', '<div class="explain">' + infoBlock('shield', 'Works offline', 'The recognition models are built into Faceprint. Your photos, live video and profile data stay on this device. The camera stops when you leave the scanner.') + infoBlock('lock', 'Your browser stores profiles', 'A saved profile includes a face crop, a numerical face template, measurements, name and notes. Anyone with access to this browser profile may see them. Clearing browser data can erase them.') + infoBlock('id', 'You control what stays', 'Scan only with permission. Unsaved results disappear when cleared, replaced or closed. Delete one profile in Profiles or remove all in Settings.') + '<button class="secondary" id="done">Close</button></div>');
+    modal('On-device privacy', '<div class="explain">' + infoBlock('shield', 'Works offline', 'The recognition models are built into Faceprint. Your photos, live video and profile data stay on this device. The camera stops when you leave the scanner.') + infoBlock('lock', 'Your browser stores profiles', 'A saved profile includes a face crop, a numerical face template, measurements, name and notes. Anyone with access to this browser profile may see them. Clearing browser data can erase them.' + storageNotice) + infoBlock('id', 'You control what stays', 'Scan only with permission. Unsaved results disappear when cleared, replaced or closed. Delete one profile in Profiles or remove all in Settings.') + '<button class="secondary" id="done">Close</button></div>');
     on('done', close);
   }
   function settings() {
@@ -675,4 +678,5 @@
   });
   setView('idle');
   renderResults();
+  window.faceprintReady = ready;
 })();

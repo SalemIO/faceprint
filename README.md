@@ -2,6 +2,8 @@
 
 # Faceprint
 
+**[Launch Faceprint →](https://salemio.github.io/faceprint/)** · Try it with a fictional sample photo. No camera required.
+
 A browser-based face scanner by [SalemIO](https://github.com/SalemIO). Scan a photo or camera frame, give a face a name, and see suggested matches when that person reappears. The models run on your device.
 
 **JavaScript · TensorFlow.js · Canvas · IndexedDB**
@@ -27,7 +29,9 @@ Download and extract this repository, keep the files together and open `index.ht
 
 ## Privacy and limits
 
-Only scan people who have given permission. Faceprint processes images locally and saves a cropped face, descriptor, measurements and any name or notes you choose to keep. Profiles stay in the current browser and site. Anyone with access to that browser profile may see them. Clearing site data can erase them.
+Only scan people who have given permission. Faceprint processes images locally and saves a cropped face, descriptor, measurements and any name or notes you choose to keep. Anyone with access to that browser profile may see saved data. Clearing site data can erase it.
+
+**Storage on the live demo** — The browser shares storage across all pages at `https://salemio.github.io`. Other apps on that origin can access saved profiles. Use the sample photo for the demo. For personal profiles, run Faceprint on a dedicated origin you control.
 
 Review suggested matches yourself. Photos can fool the scanner, so it should never be used to grant access or verify identity.
 

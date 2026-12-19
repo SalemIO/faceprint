@@ -4,11 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0c10">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data: blob:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file: 'unsafe-eval'; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data: blob:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file: 'unsafe-eval' 'sha256-e9dcORbWkQdcr+Z0WI3zLu1UgPEopXrRObxd4+o9724='; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="description" content="Recognize familiar faces on your own device. Scan a camera image or photo, save a profile and review likely matches in your browser.">
 <title>Faceprint · Face scanner</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23865af9'/%3E%3Cpath d='M11 6H6v5m15-5h5v5m0 10v5h-5M6 21v5h5m0-13v2m10-2v2m-9 4q4 4 8 0' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<style>
+#workspace[inert]{pointer-events:none;user-select:none}
+#startup{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#0c0c10ed;padding:1.5rem;color:#f6f5fa;font-family:system-ui,sans-serif;text-align:center;overflow:auto}
+#startup>div{width:min(100%,23rem)}
+#startup svg{width:2.8rem;height:2.8rem;color:#b49aff;margin-bottom:1rem}
+#loadingTitle{font-size:1.35rem;letter-spacing:-.035em;font-weight:620;margin:0}
+#loadingDetail,#startup noscript{display:block;color:#bebbcf;font-size:.95rem;line-height:1.55;margin:.55rem 0}
+#startup:not(.failed)>div:after{content:"";display:block;width:9rem;height:3px;border-radius:3px;margin:1.5rem auto;background:linear-gradient(90deg,#352e48 10%,#ba9aff 50%,#352e48 90%) 50% 0/190% 100%;animation:loading 1.3s ease-in-out infinite alternate}
+@keyframes loading{from{background-position:100% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){#startup>div:after{animation:none!important}}
+#retryLoad:not([hidden]){display:inline-block;margin-top:.85rem;padding:.65rem 1.25rem;border-radius:.65rem;background:#bda4ff;color:#1d1037;font-size:.95rem;font-weight:600;text-decoration:none}
+</style>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
@@ -34,6 +46,18 @@
 <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16 12-12a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1ZM14 6l4 4"/></symbol>
 <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 4v6h6M4.1 10a8 8 0 1 1 1.2 6"/></symbol>
 </defs></svg>
+<div id="startup">
+  <div>
+    <svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <p id="loadingTitle">Loading Faceprint</p>
+      <p id="loadingDetail">Preparing the recognition models on your device. Your camera stays off.</p>
+    </div>
+    <noscript>Enable JavaScript and reload to start the scanner.</noscript>
+    <a id="retryLoad" href="" hidden>Reload</a>
+  </div>
+</div>
+<div id="workspace" inert>
 <header><div class="wrap top">
 <div class="wordmark">
 <svg viewBox="0 0 36 36" width="35" height="35" fill="none" stroke-linecap="round" aria-hidden="true">
@@ -105,6 +129,46 @@
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialogTop"><h2 id="dialogTitle"></h2><button class="square" id="closeDialog" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div id="dialogBody"></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <img id="demoPhoto" hidden alt="Two fictional adults in the sample photo">
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const retry = $('retryLoad');
+  const local = location.protocol === 'file:';
+  let failed = false;
+  const slow = setTimeout(() => {
+    $('loadingDetail').textContent = local
+      ? 'Still starting. Check that all files are together if this continues.'
+      : 'Still loading. The first visit can take a little longer on a slow connection.';
+    retry.hidden = false;
+  }, 20000);
+  function fail() {
+    clearTimeout(slow);
+    failed = true;
+    $('startup').classList.add('failed');
+    $('loadingTitle').textContent = 'Faceprint couldn’t start';
+    $('loadingDetail').textContent = local
+      ? 'Extract the entire folder, keep all files together and reopen index.html.'
+      : 'Check your connection and reload. If this continues, try a recent version of Chrome or Safari.';
+    retry.hidden = false;
+  }
+  window.addEventListener('error', event => {
+    if (event.target?.tagName === 'SCRIPT') fail();
+  }, true);
+  document.addEventListener('DOMContentLoaded', async () => {
+    if (failed) return;
+    try {
+      if (!window.faceprintReady || !window.measureAppearance || !$('demoPhoto').src) return fail();
+      await Promise.all([window.faceprintReady, window.FaceEngine.prepare()]);
+      clearTimeout(slow);
+      $('workspace').removeAttribute('inert');
+      $('startup').remove();
+    } catch {
+      fail();
+    }
+  }, {once: true});
+})();
+</script>
 <script defer src="sample.js"></script>
 <script defer src="models.js"></script>
 <script defer src="face-api.js"></script>
